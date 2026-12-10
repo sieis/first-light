@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>First Light · The world of the Acts of the Apostles</title>
+    <meta name="description" content="An illustrated map of the first-century Mediterranean, following Paul's journeys as recorded in Acts." />
+    <meta name="theme-color" content="#F2EAD6" />
+  </head>
+  <body>
+    <main class="stage">
+      <div id="map" aria-label="Illustrated map of the eastern Mediterranean"></div>
+      <div class="mist" aria-hidden="true"><span></span><span></span></div>
+      <div class="paper" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="cartouche">
+        <svg class="cartouche__ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" stroke="currentColor" stroke-width="0.8"/><path d="M52 7c3-5 6-5 8 0 2-5 5-5 8 0-3 5-6 5-8 0-2 5-5 5-8 0z" fill="none" stroke="currentColor" stroke-width="0.9"/><circle cx="60" cy="7" r="1.4" fill="currentColor"/></svg>
+        <h1>First Light</h1>
+        <p>The world of the Acts of the Apostles</p>
+      </header>
+
+      <svg class="compass" viewBox="-50 -50 100 100" aria-hidden="true">
+        <circle r="34" fill="none" stroke="currentColor" stroke-width="0.6"/>
+        <circle r="30" fill="none" stroke="currentColor" stroke-width="0.4" stroke-dasharray="1 2.2"/>
+        <g fill="currentColor" opacity="0.35"><path d="M0-26 4 0 0 26-4 0z" transform="rotate(45)"/><path d="M0-26 4 0 0 26-4 0z" transform="rotate(-45)"/></g>
+        <path d="M0-40 6 0H-6z" fill="#B67C5C"/><path d="M0 40 6 0H-6z" fill="currentColor" opacity="0.7"/>
+        <path d="M-40 0 0 5V-5z M40 0 0 5V-5z" fill="currentColor" opacity="0.7"/>
+        <path d="M0-40 0 0 6 0z" fill="#93604A"/>
+        <circle r="2.6" fill="#F2EAD6" stroke="currentColor" stroke-width="0.8"/>
+        <text y="-43" text-anchor="middle">N</text>
+      </svg>
+
+      <div id="panel" class="panel"></div>
+
+      <details class="legend">
+        <summary>About this map</summary>
+        <p>Coastlines, rivers and relief come from open geographic data (Natural Earth and Mapzen Terrarium elevation). Cities and landscape illustrations are artistic impressions placed at real coordinates; buildings shown are those standing in the mid first century.</p>
+        <p>Stops and their order follow the text of Acts. The paths between stops, and the dates, are reconstructions; Acts rarely names the road or sea lane taken.</p>
+      </details>
+
+      <div class="frame" aria-hidden="true">
+        <i class="frame__corner frame__corner--tl"></i><i class="frame__corner frame__corner--tr"></i><i class="frame__corner frame__corner--bl"></i><i class="frame__corner frame__corner--br"></i>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "first-light",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "data:geo": "node scripts/fetch-geo.mjs",
+    "data:routes": "node scripts/build-routes.ts",
+    "data:placement": "node scripts/place-assets.ts",
+    "art": "node scripts/build-art.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sieis/first-light.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/sieis/first-light/issues"
+  },
+  "homepage": "https://github.com/sieis/first-light#readme",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "maplibre-gl": "^6.22.0"
+  },
+  "devDependencies": {
+    "@turf/turf": "^7.5.1",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "type": "module"
+}
