@@ -86,6 +86,17 @@ export class Routes {
     (this.map.getSource('traveler') as GeoJSONSource).setData({ type: 'FeatureCollection', features: tr } as any);
   }
 
+  /** kilometres covered by land and by sea once the route reaches distance d */
+  covered(d: number) {
+    let land = 0, sea = 0;
+    this.legs.forEach((l, i) => {
+      const start = i ? this.ends[i - 1] : 0;
+      const k = Math.max(0, Math.min(l.m.total, d - start));
+      if (l.mode === 'sea') sea += k; else land += k;
+    });
+    return { land, sea, total: land + sea };
+  }
+
   /** distance at which the journey arrives at step index s (0 = start) */
   distanceAtStep(s: number) { return s <= 0 ? 0 : this.ends[Math.min(s, this.ends.length) - 1]; }
 }
