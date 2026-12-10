@@ -110,6 +110,13 @@ body:not(.is-ready) #map { opacity: 0; }
 .journey__head h2 { margin: 0; font: 700 22px var(--display); letter-spacing: 0.08em; color: var(--charcoal); }
 .journey__meta { margin: 4px 0 10px; font: italic 16px var(--fell); color: var(--c); filter: brightness(0.8); }
 .journey__intro { margin: 0 0 14px; font-size: 18px; line-height: 1.4; }
+.mileage { display: grid; gap: 2px; margin: 0 0 14px; padding: 8px 12px 9px; border: 1px solid rgba(41, 45, 43, 0.25); background: rgba(236, 226, 200, 0.45); }
+.mileage__label { font: 600 11px var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #6a5d4f; }
+.mileage__value b { font: 700 24px var(--display); color: var(--charcoal); font-variant-numeric: tabular-nums; }
+.mileage__of { font: italic 16px var(--fell); color: #6a5d4f; }
+.mileage__bar { height: 4px; margin: 3px 0 2px; background: rgba(41, 45, 43, 0.12); }
+.mileage__bar i { display: block; height: 100%; width: 0; background: var(--c); }
+.mileage__split { font: italic 14px var(--fell); color: #7a6a58; font-variant-numeric: tabular-nums; }
 .play { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; font: 600 13px var(--display); letter-spacing: 0.1em;
   color: var(--ivory); background: var(--charcoal); border: 1px solid var(--charcoal); box-shadow: 0 0 0 2px var(--parchment), 0 0 0 3px var(--gold); }
 .play:hover { background: #3d433f; }
@@ -142,7 +149,26 @@ body:not(.is-ready) #map { opacity: 0; }
 .legend summary { cursor: pointer; font: 600 12px var(--display); letter-spacing: 0.12em; }
 .legend p { margin: 8px 0; }
 
+/* ---- return-to-journey button */
+.return { position: absolute; left: calc((100% - min(390px, 34vw) - 22px) / 2); bottom: 26px; transform: translateX(-50%); z-index: 5;
+  padding: 9px 20px; cursor: pointer; font: 600 13px var(--display); letter-spacing: 0.1em; color: var(--ivory); background: var(--charcoal);
+  border: 1px solid var(--charcoal); box-shadow: 0 0 0 2px var(--parchment), 0 0 0 3px var(--gold), 0 6px 16px rgba(41, 45, 43, 0.25); }
+.return[hidden] { display: none; }
+.return:hover { background: #3d433f; }
+.return:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+
+/* ---- place popup on the map */
+.place-popup { z-index: 6; }
+.place-popup .maplibregl-popup-content { padding: 14px 18px 12px; background: var(--parchment); border: 1px solid rgba(41, 45, 43, 0.55); border-radius: 2px;
+  box-shadow: 0 0 0 4px rgba(244, 237, 219, 0.7), 0 0 0 5px rgba(194, 164, 107, 0.85), 0 10px 24px rgba(41, 45, 43, 0.25); font-family: var(--serif); color: var(--charcoal); max-height: 60vh; overflow-y: auto; }
+.place-popup .maplibregl-popup-tip { border-top-color: rgba(41, 45, 43, 0.55) !important; border-bottom-color: rgba(41, 45, 43, 0.55) !important; }
+.place-popup .maplibregl-popup-close-button { font: 22px var(--serif); color: var(--ink); right: 4px; top: 2px; }
+.place-popup h3 { margin: 0; font: 700 18px var(--display); letter-spacing: 0.08em; }
+.place-popup p { margin: 6px 0; font-size: 16px; line-height: 1.38; }
+.place-popup .place-card__art { display: block; width: 72%; margin: -2px auto 4px; }
+
 @media (max-width: 900px) {
+  .return { left: 50%; bottom: calc(46vh + 26px); }
   .panel { top: auto; left: 12px; right: 12px; bottom: 12px; width: auto; max-height: 46vh; }
   .cartouche { top: 18px; left: 18px; padding: 8px 16px; }
   .cartouche h1 { font-size: 21px; }

@@ -17,7 +17,8 @@ import { addEnvironment } from './map/assets';
 import { Routes, type RouteData } from './map/routes';
 import { startAtmosphere } from './map/atmosphere';
 import { addSettlements } from './map/settlements';
-import { createPanel } from './ui/panel';
+import { createPanel, placeHtml } from './ui/panel';
+import type { Place } from './data/places';
 import { JOURNEYS } from './data/journeys';
 import { placeById } from './data/places';
 import { reducedMotion, loop } from './motion';
@@ -84,13 +85,59 @@ map.on('load', async () => {
   await addEnvironment(map, manifest);
   routes = new Routes(map, data);
   startAtmosphere(map, data.lanes);
-  settlements = addSettlements(map, manifest, (p) => {
-    panel.showPlace(p);
-    settlements.focus(p.id);
-  });
+  settlements = addSettlements(map, manifest, (p) => openPlace(p));
   selectJourney(journey.id, true, false);
   document.body.classList.add('is-ready');
 });
+
+// ---- camera ---------------------------------------------------------------
+// While a journey plays the camera follows the current leg. Once the reader
+// moves the map themselves (or opens a place), following stops and a
+// "Return to the journey" button brings them back.
+let following = true;
+const returnBtn = document.querySelector<HTMLButtonElement>('.return')!;
+returnBtn.addEventListener('click', () => { following = true; returnBtn.hidden = true; popup.remove(); showLeg(true); });
+map.on('movestart', (e: any) => { if (e.originalEvent) leaveJourney(); });
+function leaveJourney() {
+  following = false;
+  returnBtn.hidden = false;
+}
+
+const panelWidth = () => (window.innerWidth > 900 ? panelRoot.offsetWidth : 0);
+const padding = () => window.innerWidth > 900
+  ? { top: 150, bottom: 80, left: 90, right: panelWidth() + 60 }
+  : { top: 120, bottom: Math.round(window.innerHeight * 0.46) + 40, left: 40, right: 40 };
+
+function move(opts: { bounds?: maplibregl.LngLatBounds; center?: [number, number]; zoom?: number }, duration = 1600) {
+  const animate = !reducedMotion;
+  if (opts.bounds) map.fitBounds(opts.bounds, { padding: padding(), maxZoom: 7.2, duration, animate, essential: false });
+  else map.easeTo({ center: opts.center, zoom: opts.zoom, padding: padding(), duration: animate ? duration : 0 });
+}
+
+/** frame the leg being travelled: from the current stop to the next one */
+function showLeg(force = false) {
+  if (!following && !force) return;
+  const legIndex = Math.min(step, routes.legs.length - 1); // leg i runs from step i to step i+1
+  const b = new maplibregl.LngLatBounds();
+  for (const c of routes.legs[legIndex].coords) b.extend(c);
+  move({ bounds: b });
+}
+
+// ---- place popup ----------------------------------------------------------
+const popup = new maplibregl.Popup({ className: 'place-popup', maxWidth: '320px', offset: 18, focusAfterOpen: false });
+popup.on('close', () => settlements?.focus(null));
+function openPlace(p: Place) {
+  leaveJourney();
+  settlements.focus(p.id);
+  popup.setLngLat(p.coord).setHTML(placeHtml(p)).addTo(map);
+  // zoom in and leave room above the place for the popup
+  move({ center: p.coord, zoom: Math.max(map.getZoom(), 7) }, 1400);
+}
+
+function revealTo(d: number, traveler = true) {
+  routes.reveal(d, traveler);
+  panel.setMileage(routes.covered(d), routes.total);
+}
 
 function selectJourney(id: string, fly: boolean, animate = true) {
   pause();
@@ -99,21 +146,20 @@ function selectJourney(id: string, fly: boolean, animate = true) {
   panel.showJourney(journey);
   settlements.highlight(journey.steps.map((s) => s.place));
   step = 0; dist = 0;
-  routes.reveal(reducedMotion ? routes.total : 0, false);
+  revealTo(reducedMotion ? routes.total : 0, false);
   panel.setStep(-1);
+  following = true; returnBtn.hidden = true; popup.remove();
   if (fly) fitJourney(animate);
-  if (!reducedMotion) play(fly ? 1.8 : 0.8);
+  if (!reducedMotion) play(fly ? 2.4 : 0.8);
   else { panel.setStep(journey.steps.length - 1); }
 }
 
 function fitJourney(animate = true) {
   const b = new maplibregl.LngLatBounds();
   for (const s of journey.steps) b.extend(placeById[s.place].coord);
-  const opts = { padding: { top: 150, bottom: 60, left: 80, right: panelWidth() + 40 }, maxZoom: 6.5 };
+  const opts = { padding: padding(), maxZoom: 6.5 };
   reducedMotion || !animate ? map.fitBounds(b, { ...opts, animate: false }) : map.fitBounds(b, { ...opts, duration: 1600 });
 }
-const panelWidth = () => (window.innerWidth > 900 ? panelRoot.offsetWidth : 0);
-
 function stepAt(d: number) {
   let s = 0;
   for (let i = 1; i < journey.steps.length; i++) if (d >= routes.distanceAtStep(i) - 0.01) s = i;
@@ -123,18 +169,21 @@ function stepAt(d: number) {
 function play(initialHold = 0.8) {
   if (dist >= routes.total - 0.01) { dist = 0; step = 0; }
   playing = true; panel.setPlaying(true);
+  following = true; returnBtn.hidden = true; popup.remove();
   stopPlay?.();
   // the reveal speed adapts so a whole journey takes about a minute,
   // pausing briefly at each named stop
   const speed = routes.total / 55;
   let hold = initialHold;
+  // after the overview, close in on the first leg
+  setTimeout(() => { if (playing) showLeg(); }, Math.max(0, initialHold - 0.6) * 1000);
   stopPlay = loop(30, (_t, dt) => {
     if (hold > 0) { hold -= dt; return; }
     const next = routes.distanceAtStep(step + 1);
     dist = Math.min(routes.total, dist + speed * dt);
-    if (step + 1 < journey.steps.length && dist >= next) { dist = next; step++; hold = 1.6; panel.setStep(step); followStep(step); }
-    routes.reveal(dist);
-    if (dist >= routes.total) { routes.reveal(dist, false); pause(); }
+    if (step + 1 < journey.steps.length && dist >= next) { dist = next; step++; hold = 1.8; panel.setStep(step); showLeg(); }
+    revealTo(dist);
+    if (dist >= routes.total) { revealTo(dist, false); pause(); }
   });
   panel.setStep(step);
 }
@@ -147,23 +196,14 @@ function pause() {
 function goToStep(i: number) {
   pause();
   step = i; dist = routes.distanceAtStep(i);
-  routes.reveal(dist, false);
+  revealTo(dist, false);
   panel.setStep(i);
   const p = placeById[journey.steps[i].place];
-  panel.showPlace(p); settlements.focus(p.id);
-  const target = { center: p.coord as [number, number], zoom: Math.max(map.getZoom(), 6.2), offset: [-panelWidth() / 2, 0] as [number, number] };
-  reducedMotion ? map.jumpTo(target) : map.flyTo({ ...target, duration: 1800, essential: false });
+  panel.hidePlace();
+  settlements.focus(p.id);
+  popup.setLngLat(p.coord).setHTML(placeHtml(p)).addTo(map);
+  following = true; returnBtn.hidden = true;
+  move({ center: p.coord, zoom: Math.max(map.getZoom(), 7) }, 1600);
 }
 
-function followStep(i: number) {
-  if (map.isMoving()) return; // never interrupt the reader or a camera move in progress
-  const p = placeById[journey.steps[i].place];
-  const pt = map.project(p.coord);
-  const { clientWidth: w, clientHeight: h } = map.getContainer();
-  const margin = 50;
-  if (pt.x < margin || pt.y < margin || pt.x > w - panelWidth() - margin || pt.y > h - margin) {
-    map.easeTo({ center: p.coord, offset: [-panelWidth() / 2, 0], duration: 1400 });
-  }
-}
-
-map.on('click', () => { panel.hidePlace(); settlements?.focus(null); });
+map.on('click', () => { panel.hidePlace(); });
